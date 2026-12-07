@@ -1,0 +1,285 @@
+{
+  "$schema": "https://raw.githubusercontent.com/vicinaehq/vicinae/refs/heads/main/extra/schemas/extension.json",
+  "name": "music-player",
+  "title": "Music Player",
+  "description": "Play your local music library and M3U playlists in the background with mpv. Playlists show up in root search with icons made from their cover art.",
+  "categories": [
+    "Media"
+  ],
+  "license": "MIT",
+  "author": "Costeer",
+  "platforms": [
+    "Linux"
+  ],
+  "icon": "icon.png",
+  "commands": [
+    {
+      "name": "playlists",
+      "title": "Playlists",
+      "subtitle": "Music Player",
+      "description": "Play, create and edit playlists",
+      "mode": "view",
+      "keywords": [
+        "music",
+        "m3u"
+      ]
+    },
+    {
+      "name": "library",
+      "title": "Music Library",
+      "subtitle": "Music Player",
+      "description": "Search and play every track in your music folder",
+      "mode": "view",
+      "keywords": [
+        "songs",
+        "tracks",
+        "mp3"
+      ]
+    },
+    {
+      "name": "now-playing",
+      "title": "Now Playing",
+      "subtitle": "Music Player",
+      "description": "Control playback and edit the queue",
+      "mode": "view",
+      "keywords": [
+        "music",
+        "queue"
+      ]
+    },
+    {
+      "name": "play-playlist",
+      "title": "Play Playlist",
+      "subtitle": "Music Player",
+      "description": "Play a playlist by name",
+      "mode": "no-view",
+      "arguments": [
+        {
+          "name": "playlist",
+          "placeholder": "Playlist",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "order",
+          "placeholder": "Order",
+          "type": "dropdown",
+          "required": false,
+          "data": [
+            {
+              "title": "Default Order",
+              "value": "default"
+            },
+            {
+              "title": "Shuffle",
+              "value": "shuffle"
+            },
+            {
+              "title": "In Order",
+              "value": "in-order"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "edit-playlist",
+      "title": "Edit Playlist",
+      "subtitle": "Music Player",
+      "description": "Open a playlist by name to change its tracks and settings",
+      "mode": "view",
+      "arguments": [
+        {
+          "name": "playlist",
+          "placeholder": "Playlist",
+          "type": "text",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "create-playlist",
+      "title": "Create Playlist",
+      "subtitle": "Music Player",
+      "description": "Create a new playlist",
+      "mode": "view"
+    },
+    {
+      "name": "play-all",
+      "title": "Play All Music",
+      "subtitle": "Music Player",
+      "description": "Play every track in your music folder",
+      "mode": "no-view"
+    },
+    {
+      "name": "toggle-playback",
+      "title": "Play or Pause Music",
+      "subtitle": "Music Player",
+      "description": "Pause or resume playback",
+      "mode": "no-view"
+    },
+    {
+      "name": "next-track",
+      "title": "Next Track",
+      "subtitle": "Music Player",
+      "description": "Skip to the next track",
+      "mode": "no-view"
+    },
+    {
+      "name": "previous-track",
+      "title": "Previous Track",
+      "subtitle": "Music Player",
+      "description": "Go back to the previous track",
+      "mode": "no-view"
+    },
+    {
+      "name": "stop-playback",
+      "title": "Stop Music",
+      "subtitle": "Music Player",
+      "description": "Stop playback and clear the queue",
+      "mode": "no-view"
+    },
+    {
+      "name": "settings",
+      "title": "Music Player Settings",
+      "subtitle": "Music Player",
+      "description": "Change the defaults and the settings of each playlist",
+      "mode": "view"
+    },
+    {
+      "name": "refresh-playlists",
+      "title": "Refresh Playlists",
+      "subtitle": "Music Player",
+      "description": "Update playlist icons and root search entries. Runs in the background every 5 minutes.",
+      "mode": "no-view",
+      "interval": "5m"
+    }
+  ],
+  "preferences": [
+    {
+      "name": "musicFolder",
+      "title": "Music Folder",
+      "description": "Folder with your music. Defaults to your XDG music folder, usually ~/Music.",
+      "type": "directory",
+      "required": false
+    },
+    {
+      "name": "playlistFolder",
+      "title": "Playlist Folder",
+      "description": "Folder with your .m3u and .m3u8 playlists. Defaults to the music folder.",
+      "type": "directory",
+      "required": false
+    },
+    {
+      "name": "shuffle",
+      "title": "Playback",
+      "label": "Shuffle by default",
+      "description": "Shuffle when playing a playlist or the whole library. Each playlist can override this.",
+      "type": "checkbox",
+      "required": false,
+      "default": false
+    },
+    {
+      "name": "repeat",
+      "title": "Repeat",
+      "description": "What happens when the queue ends. Each playlist can override this.",
+      "type": "dropdown",
+      "required": false,
+      "default": "off",
+      "data": [
+        {
+          "title": "Off",
+          "value": "off"
+        },
+        {
+          "title": "Repeat Queue",
+          "value": "queue"
+        },
+        {
+          "title": "Repeat Track",
+          "value": "track"
+        }
+      ]
+    },
+    {
+      "name": "iconStyle",
+      "title": "Playlist Icons",
+      "description": "How playlist icons are generated from the tracks. Each playlist can override this.",
+      "type": "dropdown",
+      "required": false,
+      "default": "mosaic",
+      "data": [
+        {
+          "title": "Cover Mosaic",
+          "value": "mosaic"
+        },
+        {
+          "title": "First Cover",
+          "value": "cover"
+        },
+        {
+          "title": "Stacked Covers",
+          "value": "stack"
+        },
+        {
+          "title": "Vinyl Record",
+          "value": "vinyl"
+        },
+        {
+          "title": "Playlist Icon on Cover Colors",
+          "value": "colors"
+        },
+        {
+          "title": "Equalizer in Cover Colors",
+          "value": "equalizer"
+        },
+        {
+          "title": "Initials on Cover Colors",
+          "value": "initials"
+        },
+        {
+          "title": "Symbol",
+          "value": "symbol"
+        }
+      ]
+    },
+    {
+      "name": "rootSearch",
+      "title": "Root Search",
+      "label": "Show playlists in root search",
+      "description": "Adds an app entry (.desktop file) for each playlist, so you can find and play it like an app. Turn this off to remove the entries.",
+      "type": "checkbox",
+      "required": false,
+      "default": true
+    },
+    {
+      "name": "mpvPath",
+      "title": "mpv Command",
+      "description": "Name or full path of the mpv program.",
+      "type": "textfield",
+      "required": false,
+      "default": "mpv"
+    }
+  ],
+  "scripts": {
+    "build": "vici build",
+    "dev": "vici develop",
+    "format": "biome format --write src tests",
+    "lint": "vici lint && biome lint src tests",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@vicinae/api": "^0.23.2",
+    "jpeg-js": "^0.4.4",
+    "music-metadata": "^13.1.0",
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.3.2",
+    "@types/node": "^22.20.7",
+    "@types/pngjs": "^6.0.5",
+    "@types/react": "^19.3.3",
+    "typescript": "^5.9.3"
+  }
+}
