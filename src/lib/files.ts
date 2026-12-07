@@ -1,19 +1,40 @@
+import { randomUUID } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 
-/** Writes through a temporary file, so readers and sync tools never see half a file. */
+/**
+ * Writes through a temporary file, so readers and sync tools never see half a file.
+ * `isCurrent` is asked right before the file is replaced. Returns whether it was.
+ */
 export async function writeAtomic(
 	file: string,
 	data: string | Uint8Array,
-): Promise<void> {
+	isCurrent: () => Promise<boolean> = async () => true,
+): Promise<boolean> {
 	await fs.mkdir(path.dirname(file), { recursive: true });
 	const target = await fs.realpath(file).catch(() => file);
 	const temporary = path.join(
 		path.dirname(target),
-		`.${path.basename(target)}.${process.pid}.tmp`,
+		`.${path.basename(target)}.${randomUUID()}.tmp`,
 	);
-	await fs.writeFile(temporary, data);
-	await fs.rename(temporary, target);
+	try {
+		await fs.writeFile(temporary, data);
+		if (!(await isCurrent())) return false;
+		await fs.rename(temporary, target);
+		return true;
+	} finally {
+		await fs.rm(temporary, { force: true });
+	}
+}
+
+/** Returns a function that runs actions one after another. */
+export function createQueue() {
+	let last: Promise<unknown> = Promise.resolve();
+	return <T>(action: () => Promise<T>): Promise<T> => {
+		const result = last.then(action, action);
+		last = result;
+		return result;
+	};
 }
 
 export async function exists(file: string): Promise<boolean> {

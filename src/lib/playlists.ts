@@ -1,7 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { environment, LocalStorage } from "@vicinae/api";
-import { exists, findFiles, moveToTrash, writeAtomic } from "./files.ts";
+import {
+	createQueue,
+	exists,
+	findFiles,
+	moveToTrash,
+	writeAtomic,
+} from "./files.ts";
 import { drawIcon, ICON_VERSION, type IconStyle } from "./icon.ts";
 import { mainColor } from "./image.ts";
 import {
@@ -50,8 +56,13 @@ export interface Playlist {
 }
 
 const PLAYLIST_EXTENSIONS = new Set([".m3u", ".m3u8"]);
-const OPTIONS_KEY = "playlist-options";
+/** Each playlist has its own key, so that saving one cannot undo another. */
+const OPTIONS_PREFIX = "playlist-options:";
 const iconFolder = path.join(environment.supportPath, "icons");
+
+// Commands run in separate threads, so these only order the work within one.
+const refreshQueue = createQueue();
+const editQueue = createQueue();
 
 export const trackStore = new TrackStore(environment.supportPath);
 
@@ -66,29 +77,21 @@ function playlistId(file: string): string {
 	return slug ? `${slug}-${hash(file)}` : hash(file);
 }
 
-async function readOptions(): Promise<Record<string, PlaylistOptions>> {
-	try {
-		const stored = await LocalStorage.getItem<string>(OPTIONS_KEY);
-		return stored ? JSON.parse(stored) : {};
-	} catch {
-		return {};
-	}
+async function readOptions(file: string): Promise<PlaylistOptions> {
+	const stored = await LocalStorage.getItem<string>(OPTIONS_PREFIX + file);
+	return stored ? JSON.parse(stored) : {};
 }
 
 export async function saveOptions(
 	file: string,
 	options: PlaylistOptions | undefined,
 ): Promise<void> {
-	const all = await readOptions();
-	if (options) all[file] = options;
-	else delete all[file];
-	await LocalStorage.setItem(OPTIONS_KEY, JSON.stringify(all));
+	const key = OPTIONS_PREFIX + file;
+	if (options) await LocalStorage.setItem(key, JSON.stringify(options));
+	else await LocalStorage.removeItem(key);
 }
 
-async function readPlaylist(
-	file: string,
-	options: PlaylistOptions = {},
-): Promise<Playlist> {
+export async function loadPlaylist(file: string): Promise<Playlist> {
 	const m3u = parseM3u(await fs.readFile(file));
 	const tracks = await Promise.all(
 		m3u.entries.map(async ({ target }): Promise<PlaylistTrack> => {
@@ -105,24 +108,18 @@ async function readPlaylist(
 		name: path.parse(file).name,
 		path: file,
 		tracks,
-		options,
+		options: await readOptions(file),
 	};
-}
-
-export async function loadPlaylist(file: string): Promise<Playlist> {
-	const options = await readOptions();
-	return readPlaylist(file, options[file]);
 }
 
 /** Reads every playlist, without updating icons. */
 export async function loadPlaylists(): Promise<Playlist[]> {
 	const { playlistFolder } = getPreferences();
 	const files = await findFiles(playlistFolder, PLAYLIST_EXTENSIONS);
-	const options = await readOptions();
 	const playlists = await Promise.all(
 		files.map((file) =>
 			// Skip a playlist that disappeared or cannot be read.
-			readPlaylist(file, options[file]).catch(() => undefined),
+			loadPlaylist(file).catch(() => undefined),
 		),
 	);
 	return playlists
@@ -130,10 +127,10 @@ export async function loadPlaylists(): Promise<Playlist[]> {
 		.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
 }
 
-/** Up to four different covers from the first tracks of a playlist. */
+/** Up to four different covers of the tracks in a playlist. */
 async function findCovers(playlist: Playlist): Promise<string[]> {
 	const covers = new Set<string>();
-	for (const track of playlist.tracks.slice(0, 24)) {
+	for (const track of playlist.tracks) {
 		if (track.missing || isUrl(track.file)) continue;
 		const cover = await trackStore.cover(track.file);
 		if (cover) covers.add(cover);
@@ -188,10 +185,14 @@ export async function previewIcons(
 	return previews;
 }
 
-/** Updates the icons and root search entries of all playlists. */
-export async function syncPlaylists(
-	playlists: Playlist[],
-): Promise<Playlist[]> {
+/**
+ * Reads all playlists and updates their icons and root search entries. Runs one
+ * at a time, so that an older state never replaces a newer one.
+ */
+export const refreshPlaylists = () => refreshQueue(syncPlaylists);
+
+async function syncPlaylists(): Promise<Playlist[]> {
+	const playlists = await loadPlaylists();
 	const { iconStyle, rootSearch } = getPreferences();
 	const result: Playlist[] = [];
 	for (const playlist of playlists)
@@ -213,15 +214,20 @@ export async function syncPlaylists(
 	return result;
 }
 
-/** Reads all playlists and updates their icons and root search entries. */
-export async function refreshPlaylists(): Promise<Playlist[]> {
-	return syncPlaylists(await loadPlaylists());
+/** Edits a playlist. Starts over if a sync tool or another edit changes it meanwhile. */
+function editM3u(file: string, edit: (m3u: M3u) => void): Promise<void> {
+	return editQueue(() => tryEditM3u(file, edit));
 }
 
-async function editM3u(file: string, edit: (m3u: M3u) => void): Promise<void> {
-	const m3u = parseM3u(await fs.readFile(file));
-	edit(m3u);
-	await writeAtomic(file, serializeM3u(m3u));
+async function tryEditM3u(file: string, edit: (m3u: M3u) => void) {
+	for (let attempt = 0; attempt < 10; attempt++) {
+		const before = await fs.readFile(file);
+		const m3u = parseM3u(before);
+		edit(m3u);
+		const isCurrent = async () => before.equals(await fs.readFile(file));
+		if (await writeAtomic(file, serializeM3u(m3u), isCurrent)) return;
+	}
+	throw new Error("The playlist keeps being changed by another app.");
 }
 
 /** Playlists in the folder agree on a unit for #EXTINF, so new ones follow it. */
@@ -295,7 +301,7 @@ export async function createPlaylist(name: string): Promise<Playlist> {
 	const file = path.join(getPreferences().playlistFolder, `${name.trim()}.m3u`);
 	await expectFree(file);
 	await writeAtomic(file, serializeM3u(emptyM3u()));
-	return readPlaylist(file);
+	return loadPlaylist(file);
 }
 
 /** Returns the new path. The playlist's settings move along. */

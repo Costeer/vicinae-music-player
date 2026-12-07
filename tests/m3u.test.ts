@@ -39,6 +39,14 @@ test("removing an entry also removes its tags", () => {
 	);
 });
 
+test("tags of the playlist stay when its first entry is removed", () => {
+	const header =
+		"#EXTM3U\r\n#EXTNAME:Mix\r\n#EXTALB:A\r\n#EXTART:B\r\n#EXTGENRE:C\r\n";
+	const m3u = parseM3u(Buffer.from(`${header}#EXTINF:1,A\r\nA.mp3\r\n`));
+	m3u.entries.splice(0, 1);
+	assert.equal(serializeM3u(m3u).toString(), header);
+});
+
 test("a Latin-1 playlist becomes UTF-8 when a new entry needs it", () => {
 	const m3u = parseM3u(Buffer.from("Über.mp3\n", "latin1"));
 	m3u.entries.push({ target: "夜.mp3", lines: ["夜.mp3"] });

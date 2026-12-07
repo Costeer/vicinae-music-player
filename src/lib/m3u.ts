@@ -24,7 +24,9 @@ export interface NewEntry {
 	duration?: number;
 }
 
-const HEADER_TAG = /^#(EXTM3U|PLAYLIST|EXTENC)\b/;
+/** Gramophone puts the last four at the top, where they describe the playlist. */
+const HEADER_TAG =
+	/^#(EXTM3U|PLAYLIST|EXTENC|EXTNAME|EXTALB|EXTART|EXTGENRE)\b/;
 const EXTINF = /^#EXTINF:\s*(-?\d+(?:\.\d+)?)/;
 
 export function emptyM3u(): M3u {

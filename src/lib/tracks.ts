@@ -7,7 +7,7 @@ import { hash } from "./text.ts";
 
 /** Everything mpv plays that commonly turns up in a music folder. */
 const MEDIA_EXTENSIONS = new Set(
-	"mp3 flac m4a m4b aac alac ogg oga opus wav wma aif aiff ape wv mpc tta dsf dff mka ac3 dts spx mp4 m4v mkv webm mov avi"
+	"mp3 mp2 mpga flac m4a m4b aac alac ogg oga opus wav wma aif aiff aifc caf au amr ape tak wv mpc tta dsf dff mka weba ac3 dts spx mp4 m4v mkv webm ogv mov avi wmv flv mpg mpeg 3gp"
 		.split(" ")
 		.map((extension) => `.${extension}`),
 );
@@ -156,7 +156,7 @@ export class TrackStore {
 	}
 
 	private async createThumbnail(file: string): Promise<string | null> {
-		const picture = await findPicture(file);
+		const picture = await findPicture(file).catch(() => undefined);
 		if (!picture) return null;
 		const name = `${hash(picture)}.jpg`;
 		const thumbnail = path.join(this.coverFolder, name);

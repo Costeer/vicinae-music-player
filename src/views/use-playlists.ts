@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
 	loadPlaylists,
 	type Playlist,
-	syncPlaylists,
+	refreshPlaylists,
 } from "../lib/playlists.ts";
 import { showError } from "./feedback.ts";
 
@@ -21,7 +21,7 @@ export function usePlaylists() {
 					icon: previous.find((old) => old.path === playlist.path)?.icon,
 				})),
 			);
-			setPlaylists(await syncPlaylists(loaded));
+			setPlaylists(await refreshPlaylists());
 		} catch (error) {
 			await showError("Could not load playlists", error);
 		} finally {

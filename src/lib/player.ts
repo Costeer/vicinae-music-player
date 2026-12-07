@@ -180,8 +180,39 @@ async function start(
 	throw failure ?? new Error("mpv did not start.");
 }
 
+/** Keeps two commands from starting a player each; only one could be controlled. */
+async function oneAtATime<T>(action: () => Promise<T>): Promise<T> {
+	const lock = `${SOCKET}.lock`;
+	for (;;) {
+		try {
+			await fs.mkdir(lock);
+			break;
+		} catch (error) {
+			if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+		}
+		const info = await fs.stat(lock).catch(() => undefined);
+		// Left behind by a command that was killed.
+		if (info && Date.now() - info.mtimeMs > 10_000)
+			await fs.rmdir(lock).catch(() => undefined);
+		await sleep(50);
+	}
+	try {
+		return await action();
+	} finally {
+		await fs.rmdir(lock).catch(() => undefined);
+	}
+}
+
 /** Replaces the queue and starts playing. */
-export async function play(
+export function play(
+	config: PlayerConfig,
+	tracks: string[],
+	options: PlayOptions,
+): Promise<void> {
+	return oneAtATime(() => replaceQueue(config, tracks, options));
+}
+
+async function replaceQueue(
 	config: PlayerConfig,
 	tracks: string[],
 	options: PlayOptions,
