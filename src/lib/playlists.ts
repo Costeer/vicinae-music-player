@@ -245,7 +245,9 @@ export async function addTracks(
 ): Promise<void> {
 	const fallback = await folderUsesMilliseconds();
 	await editM3u(playlistPath, (m3u) => {
-		const hasDurations = m3u.entries.some((entry) => entry.lines.length > 1);
+		const hasDurations = m3u.entries.some((entry) =>
+			entry.lines.some((line) => line.startsWith("#EXTINF:")),
+		);
 		const milliseconds = hasDurations ? usesMilliseconds(m3u) : fallback;
 		for (const track of tracks)
 			m3u.entries.push(createEntry(playlistPath, track, milliseconds));

@@ -8,7 +8,7 @@ import { showError } from "./feedback.ts";
 /** Large libraries would make the list slow, so only the first matches are shown. */
 const MAX_RESULTS = 100;
 
-export type SortOrder = "title" | "artist" | "album" | "added";
+export type SortOrder = "title" | "artist" | "album" | "modified";
 
 const compareText = (a = "", b = "") =>
 	a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
@@ -18,7 +18,7 @@ const comparators: Record<SortOrder, (a: Track, b: Track) => number> = {
 	artist: (a, b) =>
 		compareText(a.artist, b.artist) || compareText(a.title, b.title),
 	album: (a, b) => compareText(a.album, b.album) || compareText(a.file, b.file),
-	added: (a, b) => b.modified - a.modified,
+	modified: (a, b) => b.modified - a.modified,
 };
 
 /** Loads and searches the library. */

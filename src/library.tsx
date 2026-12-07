@@ -53,7 +53,7 @@ export default function Library() {
 					<List.Dropdown.Item title="Title" value="title" />
 					<List.Dropdown.Item title="Artist" value="artist" />
 					<List.Dropdown.Item title="Album" value="album" />
-					<List.Dropdown.Item title="Recently Added" value="added" />
+					<List.Dropdown.Item title="Recently Modified" value="modified" />
 				</List.Dropdown>
 			}
 		>
