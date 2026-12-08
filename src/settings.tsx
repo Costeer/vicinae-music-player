@@ -8,8 +8,10 @@ import {
 } from "@vicinae/api";
 import { ICON_STYLES } from "./lib/icon.ts";
 import { getPreferences } from "./lib/preferences.ts";
+import { IconPicker } from "./views/icon-picker.tsx";
 import { PlaylistForm } from "./views/playlist-form.tsx";
 import { PlaylistTracks } from "./views/playlist-tracks.tsx";
+import { useIconStyle } from "./views/use-icon-style.ts";
 import { usePlaylists } from "./views/use-playlists.ts";
 
 const REPEAT = { off: "Off", queue: "Queue", track: "Track" };
@@ -18,6 +20,7 @@ export default function Settings() {
 	const { playlists, isLoading, reload } = usePlaylists();
 	const { pop } = useNavigation();
 	const preferences = getPreferences();
+	const [iconStyle, setIconStyle] = useIconStyle();
 
 	const closeForm = () => {
 		pop();
@@ -38,8 +41,16 @@ export default function Settings() {
 		},
 		{
 			title: "Playlist Icons",
-			value: ICON_STYLES[preferences.iconStyle],
+			value: ICON_STYLES[iconStyle],
 			icon: Icon.Image,
+			picker: (
+				<IconPicker
+					onChange={(style) => {
+						setIconStyle(style);
+						reload();
+					}}
+				/>
+			),
 		},
 		{
 			title: "Playlists in Root Search",
@@ -98,7 +109,7 @@ export default function Settings() {
 				})}
 			</List.Section>
 			<List.Section title="Defaults">
-				{defaults.map(({ title, value, icon }) => (
+				{defaults.map(({ title, value, icon, picker }) => (
 					<List.Item
 						key={title}
 						id={title}
@@ -107,6 +118,13 @@ export default function Settings() {
 						accessories={[{ text: value }]}
 						actions={
 							<ActionPanel>
+								{picker && (
+									<Action.Push
+										title="Change Playlist Icons"
+										icon={Icon.Image}
+										target={picker}
+									/>
+								)}
 								<Action
 									title="Change Defaults"
 									icon={Icon.Cog}

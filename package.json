@@ -147,6 +147,13 @@
       "mode": "view"
     },
     {
+      "name": "playlist-icons",
+      "title": "Playlist Icons",
+      "subtitle": "Music Player",
+      "description": "Pick how playlist icons look",
+      "mode": "view"
+    },
+    {
       "name": "refresh-playlists",
       "title": "Refresh Playlists",
       "subtitle": "Music Player",
@@ -288,48 +295,6 @@
         {
           "title": "5%",
           "value": "5"
-        }
-      ]
-    },
-    {
-      "name": "iconStyle",
-      "title": "Playlist Icons",
-      "description": "How playlist icons are generated from the tracks. Each playlist can override this.",
-      "type": "dropdown",
-      "required": false,
-      "default": "mosaic",
-      "data": [
-        {
-          "title": "Cover Mosaic",
-          "value": "mosaic"
-        },
-        {
-          "title": "First Cover",
-          "value": "cover"
-        },
-        {
-          "title": "Stacked Covers",
-          "value": "stack"
-        },
-        {
-          "title": "Vinyl Record",
-          "value": "vinyl"
-        },
-        {
-          "title": "Playlist Icon on Cover Colors",
-          "value": "colors"
-        },
-        {
-          "title": "Equalizer in Cover Colors",
-          "value": "equalizer"
-        },
-        {
-          "title": "Initials on Cover Colors",
-          "value": "initials"
-        },
-        {
-          "title": "Symbol",
-          "value": "symbol"
         }
       ]
     },
