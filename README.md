@@ -32,6 +32,7 @@ Versions of Vicinae before 0.27.5 may show a calculator result above playlists w
 | Play All Music | Play the whole library |
 | Play or Pause Music, Next Track, Previous Track, Stop Music | Playback controls, handy with keyboard shortcuts |
 | Music Player Settings | Settings of each playlist, and the defaults |
+| Playlist Icons | Pick how playlist icons look |
 | Refresh Playlists | Update playlist icons and root search entries |
 
 ## Playlists
@@ -46,7 +47,7 @@ The preferences also set the volume that music starts at. Changing it in Now Pla
 
 ## Playlist icons
 
-Icons are made from the cover art of the tracks. Pick a style for all playlists in the preferences, or for one playlist in its settings:
+Icons are made from the cover art of the tracks. Pick a style for all playlists with the **Playlist Icons** command or in **Music Player Settings**, or for one playlist in its settings:
 
 - **Cover Mosaic:** the first four covers
 - **First Cover**

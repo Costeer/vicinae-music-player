@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { getPreferenceValues } from "@vicinae/api";
-import type { IconStyle } from "./icon.ts";
 
 export type Repeat = "off" | "queue" | "track";
 
@@ -13,7 +12,6 @@ export interface Preferences {
 	repeat: Repeat;
 	/** In percent. */
 	volume: number;
-	iconStyle: IconStyle;
 	rootSearch: boolean;
 	mpvPath: string;
 }
@@ -50,7 +48,6 @@ export function getPreferences(): Preferences {
 		shuffle: raw.shuffle === true,
 		repeat: (raw.repeat as Repeat) || "off",
 		volume: Number(raw.volume) || 100,
-		iconStyle: (raw.iconStyle as IconStyle) || "mosaic",
 		rootSearch: raw.rootSearch !== false,
 		mpvPath: String(raw.mpvPath || "mpv").replace(/^~(?=\/)/, os.homedir()),
 	};

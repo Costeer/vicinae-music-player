@@ -20,6 +20,7 @@ import {
 import { getPreferences, type Repeat } from "../lib/preferences.ts";
 import { SYMBOLS } from "../lib/symbols.ts";
 import { attempt } from "./feedback.ts";
+import { useIconStyle } from "./use-icon-style.ts";
 
 const DEFAULT = "default";
 const REPEAT_TITLES: Record<Repeat, string> = {
@@ -52,12 +53,13 @@ interface Props {
 /** Creates a playlist, or edits its name and settings. */
 export function PlaylistForm({ playlist, onSaved }: Props) {
 	const preferences = getPreferences();
+	const [iconStyle] = useIconStyle();
 	const current = playlist?.options ?? {};
 	const [nameError, setNameError] = useState<string>();
 	const [icon, setIcon] = useState<string>(current.icon ?? DEFAULT);
 	const [previews, setPreviews] = useState<Record<string, string>>({});
 
-	const style = icon === DEFAULT ? preferences.iconStyle : icon;
+	const style = icon === DEFAULT ? iconStyle : icon;
 
 	useEffect(() => {
 		if (!playlist) return;
@@ -162,8 +164,8 @@ export function PlaylistForm({ playlist, onSaved }: Props) {
 			<Form.Dropdown id="icon" title="Icon" value={icon} onChange={setIcon}>
 				<Form.Dropdown.Item
 					value={DEFAULT}
-					title={`Default (${ICON_STYLES[preferences.iconStyle]})`}
-					icon={previews[preferences.iconStyle] ?? Icon.Image}
+					title={`Default (${ICON_STYLES[iconStyle]})`}
+					icon={previews[iconStyle] ?? Icon.Image}
 				/>
 				{Object.entries(ICON_STYLES).map(([value, title]) => (
 					<Form.Dropdown.Item

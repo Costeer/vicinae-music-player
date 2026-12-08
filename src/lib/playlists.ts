@@ -8,7 +8,7 @@ import {
 	moveToTrash,
 	writeAtomic,
 } from "./files.ts";
-import { drawIcon, ICON_VERSION, type IconStyle } from "./icon.ts";
+import { drawIcon, ICON_STYLES, ICON_VERSION, type IconStyle } from "./icon.ts";
 import { mainColor } from "./image.ts";
 import {
 	createEntry,
@@ -58,6 +58,8 @@ export interface Playlist {
 const PLAYLIST_EXTENSIONS = new Set([".m3u", ".m3u8"]);
 /** Each playlist has its own key, so that saving one cannot undo another. */
 const OPTIONS_PREFIX = "playlist-options:";
+const ICON_STYLE_KEY = "icon-style";
+export const DEFAULT_ICON_STYLE: IconStyle = "mosaic";
 const iconFolder = path.join(environment.supportPath, "icons");
 
 // Commands run in separate threads, so these only order the work within one.
@@ -90,6 +92,17 @@ export async function saveOptions(
 	if (options) await LocalStorage.setItem(key, JSON.stringify(options));
 	else await LocalStorage.removeItem(key);
 }
+
+/** Not one of the preferences, because Vicinae cannot show pictures there. */
+export async function loadIconStyle(): Promise<IconStyle> {
+	const stored = await LocalStorage.getItem<string>(ICON_STYLE_KEY);
+	return stored && stored in ICON_STYLES
+		? (stored as IconStyle)
+		: DEFAULT_ICON_STYLE;
+}
+
+export const saveIconStyle = (style: IconStyle) =>
+	LocalStorage.setItem(ICON_STYLE_KEY, style);
 
 export async function loadPlaylist(file: string): Promise<Playlist> {
 	const m3u = parseM3u(await fs.readFile(file));
@@ -170,6 +183,22 @@ async function createIcon(
 	return file;
 }
 
+/** A playlist that shows what the icon styles look like: the one with the most covers. */
+export async function examplePlaylist(): Promise<Playlist> {
+	let best: Playlist | undefined;
+	let most = 0;
+	for (const playlist of await loadPlaylists()) {
+		const { length } = await findCovers(playlist);
+		if (!best || length > most) {
+			best = playlist;
+			most = length;
+		}
+		if (most === 4) break;
+	}
+	const blank = { id: "", name: "My Playlist", path: "", tracks: [] };
+	return { ...(best ?? blank), options: {} };
+}
+
 /** Draws a playlist in every style, for the icon picker. */
 export async function previewIcons(
 	playlist: Playlist,
@@ -193,7 +222,8 @@ export const refreshPlaylists = () => refreshQueue(syncPlaylists);
 
 async function syncPlaylists(): Promise<Playlist[]> {
 	const playlists = await loadPlaylists();
-	const { iconStyle, rootSearch } = getPreferences();
+	const { rootSearch } = getPreferences();
+	const iconStyle = await loadIconStyle();
 	const result: Playlist[] = [];
 	for (const playlist of playlists)
 		result.push({ ...playlist, icon: await createIcon(playlist, iconStyle) });
