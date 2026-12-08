@@ -17,6 +17,8 @@ const SOCKET = path.join(
 
 export interface PlayerConfig {
 	mpvPath: string;
+	/** In percent. */
+	volume: number;
 	/** Folder for the queue file that mpv loads. */
 	supportPath: string;
 }
@@ -128,6 +130,18 @@ async function setSource(mpv: MpvConnection, source: string) {
 		.catch(() => undefined);
 }
 
+/**
+ * Applies the volume setting once, so that playing something else keeps a volume
+ * picked in Now Playing. mpv before 0.36 cannot remember this and always applies it.
+ */
+async function applyVolume(mpv: MpvConnection, volume: number) {
+	if ((await mpv.get("user-data/vicinae-volume")) === volume) return;
+	await mpv.run("set_property", "volume", volume);
+	await mpv
+		.run("set_property", "user-data/vicinae-volume", volume)
+		.catch(() => undefined);
+}
+
 async function start(
 	config: PlayerConfig,
 	queueFile: string,
@@ -146,6 +160,7 @@ async function start(
 			"--pause=no",
 			"--resume-playback=no",
 			"--save-position-on-quit=no",
+			`--volume=${config.volume}`,
 			`--loop-playlist=${loopPlaylist(options.repeat)}`,
 			`--loop-file=${loopFile(options.repeat)}`,
 			`--input-ipc-server=${SOCKET}`,
@@ -172,6 +187,7 @@ async function start(
 	for (let waited = 0; waited < 5000 && !failure; waited += 50) {
 		const connected = await withPlayer(async (mpv) => {
 			await setSource(mpv, options.source);
+			await applyVolume(mpv, config.volume);
 			return true;
 		}).catch(() => false);
 		if (connected) return;
@@ -230,6 +246,7 @@ async function replaceQueue(
 		if (options.start) await mpv.run("playlist-play-index", options.start);
 		await setRepeatOn(mpv, options.repeat);
 		await setSource(mpv, options.source);
+		await applyVolume(mpv, config.volume);
 		await mpv.run("set_property", "pause", false);
 		return true;
 	}).catch(() => false);

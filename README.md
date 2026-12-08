@@ -42,6 +42,8 @@ In a playlist, press Ctrl+N to add tracks, Ctrl+X to remove one, and Ctrl+M to m
 
 Each playlist can have its own shuffle, repeat and icon settings. Everything else follows the defaults in the extension's preferences.
 
+The preferences also set the volume that music starts at. Changing it in Now Playing lasts until the music stops.
+
 ## Playlist icons
 
 Icons are made from the cover art of the tracks. Pick a style for all playlists in the preferences, or for one playlist in its settings:

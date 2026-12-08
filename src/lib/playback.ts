@@ -5,8 +5,10 @@ import { getPreferences } from "./preferences.ts";
 import { errorMessage, shuffled } from "./text.ts";
 
 function config(): player.PlayerConfig {
+	const { mpvPath, volume } = getPreferences();
 	return {
-		mpvPath: getPreferences().mpvPath,
+		mpvPath,
+		volume,
 		supportPath: environment.supportPath,
 	};
 }
