@@ -8,10 +8,9 @@ import {
 } from "@vicinae/api";
 import { ICON_STYLES } from "./lib/icon.ts";
 import { getPreferences } from "./lib/preferences.ts";
-import { IconPicker } from "./views/icon-picker.tsx";
 import { PlaylistForm } from "./views/playlist-form.tsx";
 import { PlaylistTracks } from "./views/playlist-tracks.tsx";
-import { useIconStyle } from "./views/use-icon-style.ts";
+import { useIconStyles } from "./views/use-icon-style.ts";
 import { usePlaylists } from "./views/use-playlists.ts";
 
 const REPEAT = { off: "Off", queue: "Queue", track: "Track" };
@@ -20,7 +19,7 @@ export default function Settings() {
 	const { playlists, isLoading, reload } = usePlaylists();
 	const { pop } = useNavigation();
 	const preferences = getPreferences();
-	const [iconStyle, setIconStyle] = useIconStyle();
+	const { styles, choose } = useIconStyles();
 
 	const closeForm = () => {
 		pop();
@@ -38,19 +37,6 @@ export default function Settings() {
 			title: "Volume",
 			value: `${preferences.volume}%`,
 			icon: Icon.SpeakerHigh,
-		},
-		{
-			title: "Playlist Icons",
-			value: ICON_STYLES[iconStyle],
-			icon: Icon.Image,
-			picker: (
-				<IconPicker
-					onChange={(style) => {
-						setIconStyle(style);
-						reload();
-					}}
-				/>
-			),
 		},
 		{
 			title: "Playlists in Root Search",
@@ -72,6 +58,30 @@ export default function Settings() {
 
 	return (
 		<List isLoading={isLoading} searchBarPlaceholder="Search settings...">
+			<List.Section title="Playlist Icons">
+				{styles.map(({ style, title, preview, isCurrent }) => (
+					<List.Item
+						key={style}
+						id={style}
+						title={title}
+						icon={preview}
+						keywords={["icon", "style"]}
+						accessories={isCurrent ? [{ icon: Icon.CheckCircle }] : []}
+						actions={
+							<ActionPanel>
+								<Action
+									title="Use This Style"
+									icon={Icon.CheckCircle}
+									onAction={async () => {
+										await choose(style);
+										await reload();
+									}}
+								/>
+							</ActionPanel>
+						}
+					/>
+				))}
+			</List.Section>
 			<List.Section title="Playlists">
 				{playlists.map((playlist) => {
 					const { shuffle, icon } = playlist.options;
@@ -109,7 +119,7 @@ export default function Settings() {
 				})}
 			</List.Section>
 			<List.Section title="Defaults">
-				{defaults.map(({ title, value, icon, picker }) => (
+				{defaults.map(({ title, value, icon }) => (
 					<List.Item
 						key={title}
 						id={title}
@@ -118,13 +128,6 @@ export default function Settings() {
 						accessories={[{ text: value }]}
 						actions={
 							<ActionPanel>
-								{picker && (
-									<Action.Push
-										title="Change Playlist Icons"
-										icon={Icon.Image}
-										target={picker}
-									/>
-								)}
 								<Action
 									title="Change Defaults"
 									icon={Icon.Cog}

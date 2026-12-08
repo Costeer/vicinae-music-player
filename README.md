@@ -47,7 +47,7 @@ The preferences also set the volume that music starts at. Changing it in Now Pla
 
 ## Playlist icons
 
-Icons are made from the cover art of the tracks. Pick a style for all playlists with the **Playlist Icons** command, or for one playlist in its settings:
+Icons are made from the cover art of the tracks. Pick a style for all playlists with the **Playlist Icons** command or in **Music Player Settings**, or for one playlist in its settings:
 
 - **Cover Mosaic:** the first four covers
 - **First Cover**
