@@ -11,6 +11,8 @@ export interface Preferences {
 	playlistFolder: string;
 	shuffle: boolean;
 	repeat: Repeat;
+	/** In percent. */
+	volume: number;
 	iconStyle: IconStyle;
 	rootSearch: boolean;
 	mpvPath: string;
@@ -47,6 +49,7 @@ export function getPreferences(): Preferences {
 		playlistFolder: folder(raw.playlistFolder, musicFolder),
 		shuffle: raw.shuffle === true,
 		repeat: (raw.repeat as Repeat) || "off",
+		volume: Number(raw.volume) || 100,
 		iconStyle: (raw.iconStyle as IconStyle) || "mosaic",
 		rootSearch: raw.rootSearch !== false,
 		mpvPath: String(raw.mpvPath || "mpv").replace(/^~(?=\/)/, os.homedir()),

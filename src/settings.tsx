@@ -32,6 +32,11 @@ export default function Settings() {
 		},
 		{ title: "Repeat", value: REPEAT[preferences.repeat], icon: Icon.Repeat },
 		{
+			title: "Volume",
+			value: `${preferences.volume}%`,
+			icon: Icon.SpeakerHigh,
+		},
+		{
 			title: "Playlist Icons",
 			value: ICON_STYLES[preferences.iconStyle],
 			icon: Icon.Image,
